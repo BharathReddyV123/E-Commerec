@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopSmart - E-Commerce</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      background: #f5f5f5;
+    }
+    header {
+      background: #1e1e2f;
+      color: white;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header nav a {
+      color: white;
+      margin: 0 15px;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    header nav a:hover {
+      color: #00d8ff;
+    }
+    .hero {
+      background: url('https://t3.ftcdn.net/jpg/02/41/43/18/360_F_241431868_8DFQpCcmpEPVG0UvopdztOAd4a6Rqsoo.jpg') no-repeat center center/cover;
+      height: 400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: 48px;
+      background-color: rgba(0,0,0,0.5);
+      padding: 20px;
+      border-radius: 10px;
+    }
+    .search-filter {
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      justify-content: center;
+    }
+    .search-filter input, .search-filter select {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      min-width: 200px;
+    }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+    .product {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      transition: transform 0.3s;
+    }
+    .product:hover {
+      transform: translateY(-5px);
+    }
+    .product img {
+      max-width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 5px;
+    }
+    .rating {
+      color: gold;
+      font-size: 18px;
+    }
+    .cart-notification {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: #28a745;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 5px;
+      display: none;
+    }
+    #cart-section {
+      padding: 30px;
+      background: #fff;
+    }
+    .cart-item {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+    .cart-item img {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+    #loginModal {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: flex; justify-content: center; align-items: center;
+      display: none;
+    }
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      width: 300px;
+    }
+    .modal-content input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    .modal-content button {
+      background: #1e1e2f;
+      color: white;
+      padding: 10px;
+      width: 100%;
+      border: none;
+      border-radius: 5px;
+    }
+    footer {
+      background: #1e1e2f;
+      color: white;
+      text-align: center;
+      padding: 30px 10px;
+      margin-top: 40px;
+    }
+    footer h3 {
+      margin-bottom: 10px;
+    }
+    footer p {
+      margin: 5px 0;
+    }
+    .total-price {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="cart-notification" id="notification">Added to cart!</div>
+
+  <header>
+    <div><strong>ShopSmart</strong></div>
+    <nav>
+      <a href="#">Home</a>
+      <a href="#" onclick="showLogin()">Login</a>
+      <a href="#products">Products</a>
+      <a href="#cart-section">Cart</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Welcome to ShopSmart</h1>
+  </section>
+
+  <section class="search-filter">
+    <input type="text" id="searchInput" placeholder="Search products...">
+    <select id="categoryFilter">
+      <option value="">All Categories</option>
+      <option value="electronics">Electronics</option>
+      <option value="accessories">Accessories</option>
+      <option value="fitness">Fitness</option>
+    </select>
+    <select id="priceFilter">
+      <option value="">All Prices</option>
+      <option value="0-50">Below $50</option>
+      <option value="51-100">$51 - $100</option>
+      <option value="101-200">$101 - $200</option>
+      <option value="200+">Above $200</option>
+    </select>
+  </section>
+
+  <section class="products" id="products"></section>
+
+  <section id="cart-section">
+    <h2>Your Cart</h2>
+    <div id="cart-container"></div>
+    <div class="total-price" id="totalPrice"></div>
+  </section>
+
+  <div id="loginModal">
+    <div class="modal-content">
+      <h3>Login</h3>
+      <input type="text" placeholder="Email">
+      <input type="password" placeholder="Password">
+      <button onclick="hideLogin()">Login</button>
+    </div>
+  </div>
+
+  <footer id="contact">
+    <h3>Contact Us</h3>
+    <p>Email: support@shopsmart.com</p>
+    <p>Phone: +1 800 123 4567</p>
+    <p>Address: 123 Market St, Commerce City, CA</p>
+  </footer>
+
+  <script>
+    const products = [
+        { name: "Wireless Headphones", price: 99, image: "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcTGAyHXNN2fDXf1nwJTYf2rkQ4tKfaIrtB0IVDg01oHLIhDgUSblQbZ4chuNIXx0uIPy3ys6TYUtkQ8rM62bTMsX0_xJ9uCcVqpfJcMr5nUpBcmX2iIgpyWUA" },
+      { name: "Smartwatch", price: 149, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTtrypqkM6xtfRVXc8ScnhmJa03jtrGHmZVlA&s" },
+      { name: "Bluetooth Speaker", price: 79, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkzm330_QXVLpQJnT6jKW3ixSYYI9Vka9t6Q&s" },
+      { name: "DSLR Camera", price: 499, image: "https://images-cdn.ubuy.co.in/65fe64a89de64a706c0120dc-canon-eos-5d-mark-iv-dslr-camera-with.jpg" },
+      { name: "Gaming Mouse", price: 59, image: "https://rukminim2.flixcart.com/image/850/1000/ky1vl3k0/mouse/m/q/m/2-4ghz-rechargeable-wireless-gaming-mouse-x8-professional-gaming-original-imagad723mv9vxyz.jpeg?q=90&crop=false" },
+      { name: "Mechanical Keyboard", price: 89, image: "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MXCL3?wid=4000&hei=4000&fmt=jpeg&qlt=90&.v=1728939673942" },
+      { name: "Fitness Tracker", price: 99, image: "https://m.media-amazon.com/images/I/61AeGQhwjxL.jpg" },
+      { name: "Laptop Stand", price: 45, image: "https://m.media-amazon.com/images/I/71cOnHXOg9L.jpg" },
+      { name: "USB-C Hub", price: 29, image: "https://www.neopackonline.com/cdn/shop/files/TCH6IN1_1.jpg?v=1718785869" },
+      { name: "Laptop Bag", price: 69, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKCu11PRxMgWxNhO57Zv30zqabny_KfvnQMw&s" },
+      { name: "Ring Light", price: 39, image: "https://images-cdn.ubuy.co.in/669c0a8525d4cc20b61a323d-ubeesize-12-inch-ring-light-with-stand.jpg" },
+      { name: "Power Bank", price: 49, image: "https://m.media-amazon.com/images/I/61ZZu9L8SqL.jpg" }
+  
+      
+    ];
+
+    const cart = [];
+
+    function renderProducts() {
+      const search = document.getElementById("searchInput").value.toLowerCase();
+      const category = document.getElementById("categoryFilter").value;
+      const price = document.getElementById("priceFilter").value;
+      const container = document.getElementById("products");
+      container.innerHTML = "";
+
+      let filtered = products.filter(p => {
+        const matchSearch = p.name.toLowerCase().includes(search);
+        const matchCat = category ? p.category === category : true;
+        let matchPrice = true;
+        if (price === "0-50") matchPrice = p.price <= 50;
+        else if (price === "51-100") matchPrice = p.price > 50 && p.price <= 100;
+        else if (price === "101-200") matchPrice = p.price > 100 && p.price <= 200;
+        else if (price === "200+") matchPrice = p.price > 200;
+        return matchSearch && matchCat && matchPrice;
+      });
+
+      filtered.forEach((p, i) => {
+        const el = document.createElement("div");
+        el.className = "product";
+        el.innerHTML = `
+          <img src="${p.image}" alt="${p.name}" />
+          <h3>${p.name}</h3>
+          <div class="rating">${'★'.repeat(p.rating)}${'☆'.repeat(5 - p.rating)}</div>
+          <p>$${p.price}</p>
+          <button onclick="addToCart(${i})">Add to Cart</button>
+        `;
+        container.appendChild(el);
+      });
+    }
+
+    function addToCart(i) {
+      cart.push(products[i]);
+      renderCart();
+      const note = document.getElementById("notification");
+      note.style.display = "block";
+      setTimeout(() => { note.style.display = "none"; }, 2000);
+    }
+
+    function renderCart() {
+      const container = document.getElementById("cart-container");
+      const totalEl = document.getElementById("totalPrice");
+      container.innerHTML = "";
+      let total = 0;
+      cart.forEach(item => {
+        total += item.price;
+        const el = document.createElement("div");
+        el.className = "cart-item";
+        el.innerHTML = `
+          <img src="${item.image}" alt="${item.name}" />
+          <div>
+            <h4>${item.name}</h4>
+            <p>$${item.price}</p>
+          </div>
+        `;
+        container.appendChild(el);
+      });
+      totalEl.innerText = `Total Price: $${total}`;
+    }
+
+    function showLogin() {
+      document.getElementById("loginModal").style.display = "flex";
+    }
+    function hideLogin() {
+      document.getElementById("loginModal").style.display = "none";
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderProducts);
+    document.getElementById("categoryFilter").addEventListener("change", renderProducts);
+    document.getElementById("priceFilter").addEventListener("change", renderProducts);
+
+    renderProducts();
+  </script>
+</body>
+</html>
